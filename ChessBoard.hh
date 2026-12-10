@@ -126,6 +126,9 @@ namespace Student
          */
         bool isPieceUnderThreat(int row, int column);
 
+        float scoreBoard();
+        float getHighestNextScore();
+
         /**
          * @brief
          * Returns an output string stream displaying the layout of the board.

@@ -291,6 +291,97 @@ bool ChessBoard::isPieceUnderThreat(int row, int column)
     return false;
 }
 
+float ChessBoard::scoreBoard()
+{
+    int material = 0;
+    int moves = 0;
+
+    for (int row = 0; row < numRows; row++)
+    {
+        for (int column = 0; column < numCols; column++)
+        {
+            ChessPiece* piece = board.at(row).at(column);
+            if (piece == nullptr) {continue;}
+
+            int value = 0;
+            switch (piece->getType())
+            {
+                case Pawn: value = 1; break;
+                case Knight:
+                case Bishop: value = 3; break;
+                case Rook: value = 5; break;
+                case Queen: value = 9; break;
+                case King: value = 200; break;
+            }
+
+            int sign = 1;
+            if (piece->getColor() != turn) {sign = -1;}
+            material += sign * value;
+
+            for (int toRow = 0; toRow < numRows; toRow++)
+            {
+                for (int toColumn = 0; toColumn < numCols; toColumn++)
+                {
+                    if (isValidMove(row, column, toRow, toColumn)) {moves += sign;}
+                }
+            }
+        }
+    }
+
+    return material + 0.1f * moves;
+}
+
+float ChessBoard::getHighestNextScore()
+{
+    float highest = scoreBoard();
+    bool foundMove = false;
+
+    for (int row = 0; row < numRows; row++)
+    {
+        for (int column = 0; column < numCols; column++)
+        {
+            ChessPiece* piece = board.at(row).at(column);
+            if (piece == nullptr || piece->getColor() != turn) {continue;}
+
+            for (int toRow = 0; toRow < numRows; toRow++)
+            {
+                for (int toColumn = 0; toColumn < numCols; toColumn++)
+                {
+                    if (!isValidMove(row, column, toRow, toColumn)) {continue;}
+
+                    ChessBoard nextBoard(numRows, numCols);
+                    for (int copyRow = 0; copyRow < numRows; copyRow++)
+                    {
+                        for (int copyColumn = 0; copyColumn < numCols; copyColumn++)
+                        {
+                            ChessPiece* current = board.at(copyRow).at(copyColumn);
+                            if (current == nullptr) {continue;}
+
+                            nextBoard.createChessPiece(current->getColor(), current->getType(),
+                                                       copyRow, copyColumn);
+                            nextBoard.getPiece(copyRow, copyColumn)->setMoved(current->hasMoved());
+                        }
+                    }
+
+                    nextBoard.turn = turn;
+                    nextBoard.enPassantRow = enPassantRow;
+                    nextBoard.enPassantColumn = enPassantColumn;
+                    if (!nextBoard.movePiece(row, column, toRow, toColumn)) {continue;}
+
+                    float score = -nextBoard.scoreBoard();
+                    if (!foundMove || score > highest)
+                    {
+                        highest = score;
+                        foundMove = true;
+                    }
+                }
+            }
+        }
+    }
+
+    return highest;
+}
+
 std::ostringstream ChessBoard::displayBoard()
 {
     std::ostringstream outputString;

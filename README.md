@@ -13,6 +13,8 @@ A simple chess project written in C++17, using inheritance and virtual methods t
 - Castling with move history and king safety checks
 - En passant captures on the immediately following turn
 - Automatic pawn promotion to a queen
+- Board scoring based on material and legal moves
+- Finding the highest score available after one legal move
 
 ## Build and run
 
