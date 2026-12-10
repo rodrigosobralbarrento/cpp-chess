@@ -227,6 +227,14 @@ bool ChessBoard::movePiece(int fromRow, int fromColumn, int toRow, int toColumn)
         enPassantColumn = toColumn;
     }
 
+    if (piece->getType() == Pawn &&
+        ((piece->getColor() == White && toRow == 0) ||
+         (piece->getColor() == Black && toRow == numRows - 1)))
+    {
+        createChessPiece(piece->getColor(), Queen, toRow, toColumn);
+        board.at(toRow).at(toColumn)->setMoved(true);
+    }
+
     if (turn == White) {turn = Black;}
     else {turn = White;}
 

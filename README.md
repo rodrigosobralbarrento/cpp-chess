@@ -12,6 +12,7 @@ A simple chess project written in C++17, using inheritance and virtual methods t
 - Rejection of moves that leave your king in check
 - Castling with move history and king safety checks
 - En passant captures on the immediately following turn
+- Automatic pawn promotion to a queen
 
 ## Build and run
 
@@ -30,5 +31,3 @@ mingw32-make custom_tests
 ```
 
 The current `main.cc` creates a sample board and exits. The `ChessBoard` class provides methods to create pieces, validate and execute moves, and check whether a piece is under attack.
-
-Pawn promotion is not implemented yet.
