@@ -15,6 +15,8 @@ namespace Student
         int numRows = 0;
         int numCols = 0;
         Color turn = White;
+        int enPassantRow = -1;
+        int enPassantColumn = -1;
         /**
          * @brief
          * A 2D vector of pointers to ChessPiece objects.
@@ -106,6 +108,8 @@ namespace Student
          * Returns true if move may be executed without accounting for turn.
          */
         bool isValidMove(int fromRow, int fromColumn, int toRow, int toColumn);
+
+        bool canEnPassant(int fromRow, int fromColumn, int toRow, int toColumn);
 
         /**
          * @brief

@@ -39,7 +39,7 @@ bool PawnPiece::canMoveToLocation(int toRow, int toColumn)
     else if (toRow == row + direction &&
              (toColumn == column - 1 || toColumn == column + 1))
     {
-        return destination != nullptr;
+        return destination != nullptr || board.canEnPassant(row, column, toRow, toColumn);
     }
 
     return false;

@@ -67,6 +67,12 @@ void ChessBoard::createChessPiece(Color col, Type ty, int startRow, int startCol
             return;
     }
 
+    if (startRow == enPassantRow && startColumn == enPassantColumn)
+    {
+        enPassantRow = -1;
+        enPassantColumn = -1;
+    }
+
     delete board.at(startRow).at(startColumn);
     board.at(startRow).at(startColumn) = piece;
 }
@@ -126,7 +132,15 @@ bool ChessBoard::isValidMove(int fromRow, int fromColumn, int toRow, int toColum
     }
     else if (!piece->canMoveToLocation(toRow, toColumn)) {return false;}
 
-    ChessPiece* captured = board.at(toRow).at(toColumn);
+    int captureRow = toRow;
+    if (piece->getType() == Pawn && fromColumn != toColumn &&
+        board.at(toRow).at(toColumn) == nullptr)
+    {
+        captureRow = fromRow;
+    }
+
+    ChessPiece* captured = board.at(captureRow).at(toColumn);
+    board.at(captureRow).at(toColumn) = nullptr;
     board.at(toRow).at(toColumn) = piece;
     board.at(fromRow).at(fromColumn) = nullptr;
     piece->setPosition(toRow, toColumn);
@@ -154,7 +168,8 @@ bool ChessBoard::isValidMove(int fromRow, int fromColumn, int toRow, int toColum
     }
 
     board.at(fromRow).at(fromColumn) = piece;
-    board.at(toRow).at(toColumn) = captured;
+    board.at(toRow).at(toColumn) = nullptr;
+    board.at(captureRow).at(toColumn) = captured;
     piece->setPosition(fromRow, fromColumn);
 
     if (rook != nullptr)
@@ -189,17 +204,60 @@ bool ChessBoard::movePiece(int fromRow, int fromColumn, int toRow, int toColumn)
         rook->setMoved(true);
     }
 
-    delete board.at(toRow).at(toColumn);
+    int captureRow = toRow;
+    if (piece->getType() == Pawn && fromColumn != toColumn &&
+        board.at(toRow).at(toColumn) == nullptr)
+    {
+        captureRow = fromRow;
+    }
+
+    delete board.at(captureRow).at(toColumn);
+    board.at(captureRow).at(toColumn) = nullptr;
     board.at(toRow).at(toColumn) = piece;
     board.at(fromRow).at(fromColumn) = nullptr;
     piece->setPosition(toRow, toColumn);
 
     piece->setMoved(true);
 
+    enPassantRow = -1;
+    enPassantColumn = -1;
+    if (piece->getType() == Pawn && (toRow - fromRow == 2 || toRow - fromRow == -2))
+    {
+        enPassantRow = toRow;
+        enPassantColumn = toColumn;
+    }
+
     if (turn == White) {turn = Black;}
     else {turn = White;}
 
     return true;
+}
+
+bool ChessBoard::canEnPassant(int fromRow, int fromColumn, int toRow, int toColumn)
+{
+    if (fromRow < 0 || fromRow >= numRows || fromColumn < 0 || fromColumn >= numCols ||
+        toRow < 0 || toRow >= numRows || toColumn < 0 || toColumn >= numCols)
+    {
+        return false;
+    }
+
+    ChessPiece* piece = board.at(fromRow).at(fromColumn);
+    if (piece == nullptr || piece->getType() != Pawn) {return false;}
+
+    int direction = 1;
+    if (piece->getColor() == White) {direction = -1;}
+
+    if (toRow != fromRow + direction ||
+        (toColumn != fromColumn - 1 && toColumn != fromColumn + 1) ||
+        enPassantRow != fromRow || enPassantColumn != toColumn ||
+        board.at(toRow).at(toColumn) != nullptr)
+    {
+        return false;
+    }
+
+    ChessPiece* captured = board.at(enPassantRow).at(enPassantColumn);
+    return captured != nullptr && captured->getType() == Pawn &&
+           captured->getColor() != piece->getColor();
 }
 
 bool ChessBoard::isPieceUnderThreat(int row, int column)
