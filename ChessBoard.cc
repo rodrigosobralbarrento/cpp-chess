@@ -82,12 +82,61 @@ bool ChessBoard::isValidMove(int fromRow, int fromColumn, int toRow, int toColum
     ChessPiece* piece = board.at(fromRow).at(fromColumn);
     if (piece == nullptr) {return false;}
 
-    if (!piece->canMoveToLocation(toRow, toColumn)) {return false;}
+    ChessPiece* rook = nullptr;
+    int rookColumn = -1;
+    int rookToColumn = -1;
+
+    if (piece->getType() == King && fromRow == toRow &&
+        (toColumn - fromColumn == 2 || toColumn - fromColumn == -2))
+    {
+        if (piece->hasMoved() || isPieceUnderThreat(fromRow, fromColumn)) {return false;}
+
+        int direction = 1;
+        if (toColumn < fromColumn) {direction = -1;}
+        rookToColumn = fromColumn + direction;
+        rookColumn = fromColumn + direction;
+
+        while (rookColumn >= 0 && rookColumn < numCols &&
+               board.at(fromRow).at(rookColumn) == nullptr)
+        {
+            rookColumn += direction;
+        }
+
+        if (rookColumn < 0 || rookColumn >= numCols ||
+            (rookColumn - toColumn) * direction <= 0)
+        {
+            return false;
+        }
+
+        rook = board.at(fromRow).at(rookColumn);
+        if (rook->getType() != Rook || rook->getColor() != piece->getColor() || rook->hasMoved())
+        {
+            return false;
+        }
+
+        board.at(fromRow).at(fromColumn) = nullptr;
+        board.at(fromRow).at(rookToColumn) = piece;
+        piece->setPosition(fromRow, rookToColumn);
+        bool threatened = isPieceUnderThreat(fromRow, rookToColumn);
+        board.at(fromRow).at(rookToColumn) = nullptr;
+        board.at(fromRow).at(fromColumn) = piece;
+        piece->setPosition(fromRow, fromColumn);
+
+        if (threatened) {return false;}
+    }
+    else if (!piece->canMoveToLocation(toRow, toColumn)) {return false;}
 
     ChessPiece* captured = board.at(toRow).at(toColumn);
     board.at(toRow).at(toColumn) = piece;
     board.at(fromRow).at(fromColumn) = nullptr;
     piece->setPosition(toRow, toColumn);
+
+    if (rook != nullptr)
+    {
+        board.at(fromRow).at(rookColumn) = nullptr;
+        board.at(fromRow).at(rookToColumn) = rook;
+        rook->setPosition(fromRow, rookToColumn);
+    }
 
     bool valid = true;
 
@@ -108,6 +157,13 @@ bool ChessBoard::isValidMove(int fromRow, int fromColumn, int toRow, int toColum
     board.at(toRow).at(toColumn) = captured;
     piece->setPosition(fromRow, fromColumn);
 
+    if (rook != nullptr)
+    {
+        board.at(fromRow).at(rookToColumn) = nullptr;
+        board.at(fromRow).at(rookColumn) = rook;
+        rook->setPosition(fromRow, rookColumn);
+    }
+
     return valid;
 }
 
@@ -118,10 +174,27 @@ bool ChessBoard::movePiece(int fromRow, int fromColumn, int toRow, int toColumn)
     ChessPiece* piece = board.at(fromRow).at(fromColumn);
     if (piece->getColor() != turn) {return false;}
 
+    if (piece->getType() == King && fromRow == toRow &&
+        (toColumn - fromColumn == 2 || toColumn - fromColumn == -2))
+    {
+        int direction = 1;
+        if (toColumn < fromColumn) {direction = -1;}
+        int rookColumn = toColumn + direction;
+        while (board.at(fromRow).at(rookColumn) == nullptr) {rookColumn += direction;}
+
+        ChessPiece* rook = board.at(fromRow).at(rookColumn);
+        board.at(fromRow).at(fromColumn + direction) = rook;
+        board.at(fromRow).at(rookColumn) = nullptr;
+        rook->setPosition(fromRow, fromColumn + direction);
+        rook->setMoved(true);
+    }
+
     delete board.at(toRow).at(toColumn);
     board.at(toRow).at(toColumn) = piece;
     board.at(fromRow).at(fromColumn) = nullptr;
     piece->setPosition(toRow, toColumn);
+
+    piece->setMoved(true);
 
     if (turn == White) {turn = Black;}
     else {turn = White;}

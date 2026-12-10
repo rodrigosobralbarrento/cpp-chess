@@ -15,6 +15,7 @@ namespace Student
     Type type;
     int row;
     int column;
+    bool moved = false;
 
     bool isValidDestination(int toRow, int toColumn);
 
@@ -75,6 +76,9 @@ namespace Student
      * The new column number of the piece.
      */
     virtual void setPosition(int row, int column);
+
+    bool hasMoved();
+    void setMoved(bool moved);
 
     /**
      * @brief

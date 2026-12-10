@@ -35,6 +35,16 @@ void ChessPiece::setPosition(int row, int column)
     this->column = column;
 }
 
+bool ChessPiece::hasMoved()
+{
+    return moved;
+}
+
+void ChessPiece::setMoved(bool moved)
+{
+    this->moved = moved;
+}
+
 bool ChessPiece::isValidDestination(int toRow, int toColumn)
 {
     if (toRow < 0 || toRow >= board.getNumRows() ||

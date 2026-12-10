@@ -4,12 +4,13 @@ A simple chess project written in C++17, using inheritance and virtual methods t
 
 ## Features
 
-- Pawn, rook, bishop, and king movement
+- Pawn, rook, bishop, knight, queen, and king movement
 - Configurable board dimensions
 - Move validation, blocked paths, and captures
 - Alternating turns, with White moving first
 - Detection of pieces under attack
 - Rejection of moves that leave your king in check
+- Castling with move history and king safety checks
 
 ## Build and run
 
@@ -29,4 +30,4 @@ mingw32-make custom_tests
 
 The current `main.cc` creates a sample board and exits. The `ChessBoard` class provides methods to create pieces, validate and execute moves, and check whether a piece is under attack.
 
-The project uses simplified rules without castling, en passant, or pawn promotion.
+The project uses simplified rules without en passant or pawn promotion.
